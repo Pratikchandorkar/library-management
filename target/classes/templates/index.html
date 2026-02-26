@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Library Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .user-dropdown {
+            position: relative;
+        }
+        
+        .user-menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--light);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .user-menu-btn:hover {
+            background: #e2e8f0;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            min-width: 200px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .user-dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--dark);
+            transition: all 0.2s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: var(--light);
+        }
+        
+        .dropdown-item.logout {
+            color: var(--danger);
+            border-top: 1px solid var(--light);
+        }
+        
+        .dropdown-item.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .welcome-content h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .welcome-content p {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0;
+        }
+        
+        .welcome-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .welcome-stat {
+            text-align: center;
+        }
+        
+        .welcome-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .welcome-stat-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+        
+        .recent-activity {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--light);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        
+        .activity-icon.issue {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary);
+        }
+        
+        .activity-icon.return {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .activity-icon.add {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .activity-time {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .sidebar-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+        
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .system-status {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .status-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .status-value {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-dot.online {
+            background: var(--success);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+        
+        .status-dot.offline {
+            background: var(--danger);
+        }
+        
+        @media (max-width: 768px) {
+            .welcome-banner {
+                text-align: center;
+            }
+            
+            .welcome-stats {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .user-name {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a th:href="@{/}" class="navbar-brand">📚 Library Management</a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/}" class="nav-link active">Dashboard</a></li>
+            <li><a th:href="@{/books}" class="nav-link">Books</a></li>
+            <li><a th:href="@{/students}" class="nav-link">Students</a></li>
+            <li><a th:href="@{/issue}" class="nav-link">Issue</a></li>
+            <li><a th:href="@{/return}" class="nav-link">Return</a></li>
+        </ul>
+        
+        <div class="user-dropdown">
+            <button class="user-menu-btn">
+                <div class="user-avatar" th:text="${#strings.substring(#authentication.name, 0, 2).toUpperCase()}">AD</div>
+                <div>
+                    <div class="user-name" th:text="${#authentication.name}">Admin</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+            </button>
+            
+            <div class="dropdown-menu">
+                <div class="dropdown-item">
+                    <span>👤</span>
+                    <span>My Profile</span>
+                </div>
+                <div class="dropdown-item">
+                    <span>⚙️</span>
+                    <span>Settings</span>
+                </div>
+                <div class="dropdown-item logout">
+                    <form th:action="@{/logout}" method="post" style="width: 100%;">
+                        <button type="submit" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 0.75rem; width: 100%; color: var(--danger); font-size: 0.95rem;">
+                            <span>🚪</span>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navbar-toggle">☰</div>
+    </nav>
+
+    <div class="main-content">
+        <div class="welcome-banner">
+            <div class="welcome-content">
+                <h1>👋 Welcome back, <span th:text="${#authentication.name}">Admin</span>!</h1>
+                <p>Here's what's happening with your library today.</p>
+            </div>
+            <div class="welcome-stats">
+                <div class="welcome-stat">
+                    <div class="welcome-stat-value" th:text="${totalBooks}">0</div>
+                    <div class="welcome-stat-label">Total Books</div>
+                </div>
+                <div class="welcome-stat">
+                    <div class="welcome-stat-value" th:text="${issuedBooks}">0</div>
+                    <div class="welcome-stat-label">Issued</div>
+                </div>
+                <div class="welcome-stat">
+                    <div class="welcome-stat-value" th:text="${totalBooks - issuedBooks}">0</div>
+                    <div class="welcome-stat-label">Available</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">⚡ Quick Actions</h2>
+                    </div>
+                    <div class="quick-actions">
+                        <a th:href="@{/books/add}" class="action-btn">
+                            <div class="action-icon">➕</div>
+                            <span>Add Book</span>
+                        </a>
+                        <a th:href="@{/students/add}" class="action-btn">
+                            <div class="action-icon">👤</div>
+                            <span>Add Student</span>
+                        </a>
+                        <a th:href="@{/issue}" class="action-btn">
+                            <div class="action-icon">📤</div>
+                            <span>Issue Book</span>
+                        </a>
+                        <a th:href="@{/return}" class="action-btn">
+                            <div class="action-icon">📥</div>
+                            <span>Return Book</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">📋 Recent Activity</h3>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon issue">📤</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Book Issued: "Wings of Fire"</div>
+                            <div class="activity-time">2 hours ago - Rahul Sharma</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon return">📥</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Book Returned: "2026"</div>
+                            <div class="activity-time">3 hours ago - Priya Patil</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon add">📚</div>
+                        <div class="activity-content">
+                            <div class="activity-title">New Book Added: "Clean Code"</div>
+                            <div class="activity-time">5 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon issue">📤</div>
+                        <div class="activity-content">
+                            <div class="activity-title">Book Issued: "Design Patterns"</div>
+                            <div class="activity-time">Yesterday - Vikram Singh</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">👤 User Profile</h3>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <div class="user-avatar" style="width: 80px; height: 80px; font-size: 1.75rem; margin: 0 auto 1rem;" th:text="${#strings.substring(#authentication.name, 0, 2).toUpperCase()}">AD</div>
+                        <h4 style="margin-bottom: 0.25rem;" th:text="${#authentication.name}">Admin</h4>
+                        <p style="color: var(--gray); font-size: 0.9rem; margin: 0;">Administrator</p>
+                    </div>
+                    <div style="border-top: 2px solid var(--light); padding-top: 1rem; margin-top: 1rem;">
+                        <div class="status-item" style="margin-bottom: 0.75rem;">
+                            <span class="status-label">Email</span>
+                            <span class="status-value" style="font-size: 0.85rem;">admin@gmail.com</span>
+                        </div>
+                        <div class="status-item" style="margin-bottom: 0.75rem;">
+                            <span class="status-label">Role</span>
+                            <span class="status-value">Admin</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Status</span>
+                            <span class="status-value">
+                                <span class="status-dot online"></span>
+                                Online
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">📊 System Status</h3>
+                    <div class="system-status">
+                        <div class="status-item">
+                            <span class="status-label">Database</span>
+                            <span class="status-value">
+                                <span class="status-dot online"></span>
+                                Connected
+                            </span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Server</span>
+                            <span class="status-value">
+                                <span class="status-dot online"></span>
+                                Running
+                            </span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Security</span>
+                            <span class="status-value">
+                                <span class="status-dot online"></span>
+                                Active
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book - Library Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <a th:href="@{/}" class="navbar-brand">📚 Library Management</a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/}" class="nav-link">Dashboard</a></li>
+            <li><a th:href="@{/books}" class="nav-link active">Books</a></li>
+            <li><a th:href="@{/students}" class="nav-link">Students</a></li>
+            <li><a th:href="@{/issue}" class="nav-link">Issue</a></li>
+            <li><a th:href="@{/return}" class="nav-link">Return</a></li>
+            <li>
+                
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.5rem 1rem;">Logout</button>
+                </form>
+            </li>
+        </ul>
+        <div class="navbar-toggle">☰</div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem;">Add New Book</h1>
+                <p style="color: var(--gray); margin: 0;">Add a new book to your library</p>
+            </div>
+        </div>
+
+        <div class="card" style="max-width: 600px;">
+            <form th:action="@{/books/save}" th:object="${book}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{issued}">
+                
+                <div class="form-group">
+                    <label>Book Title *</label>
+                    <input type="text" th:field="*{title}" class="form-control" required placeholder="Enter book title">
+                </div>
+                
+                <div class="form-group">
+                    <label>Author *</label>
+                    <input type="text" th:field="*{author}" class="form-control" required placeholder="Enter author name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Category *</label>
+                    <input type="text" th:field="*{category}" class="form-control" required placeholder="e.g., Fiction, Science, History">
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary">💾 Save Book</button>
+                    <a th:href="@{/books}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

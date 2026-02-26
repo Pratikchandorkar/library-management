@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books - Library Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <a th:href="@{/}" class="navbar-brand">📚 Library Management</a>
+        <ul class="navbar-nav">
+            <li><a th:href="@{/}" class="nav-link">Dashboard</a></li>
+            <li><a th:href="@{/books}" class="nav-link active">Books</a></li>
+            <li><a th:href="@{/students}" class="nav-link">Students</a></li>
+            <li><a th:href="@{/issue}" class="nav-link">Issue</a></li>
+            <li><a th:href="@{/return}" class="nav-link">Return</a></li>
+            <li>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" style="padding: 0.5rem 1rem;">Logout</button>
+                </form>
+            </li>
+        </ul>
+        <div class="navbar-toggle">☰</div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem;">📚 Manage Books</h1>
+                <p style="color: var(--gray); margin: 0;">View and manage your library collection</p>
+            </div>
+            <a th:href="@{/books/add}" class="btn btn-primary">➕ Add Book</a>
+        </div>
+
+        <div class="card">
+            <form th:action="@{/books}" method="get" class="search-bar">
+                <input type="text" name="query" class="form-control search-input" placeholder="Search by title or author..." th:value="${param.query}">
+                <button type="submit" class="btn btn-primary">🔍 Search</button>
+                <a th:href="@{/books}" class="btn btn-secondary">Reset</a>
+            </form>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="book : ${books}">
+                            <td th:text="${book.id}">1</td>
+                            <td><strong th:text="${book.title}">Book Title</strong></td>
+                            <td th:text="${book.author}">Author Name</td>
+                            <td th:text="${book.category}">Category</td>
+                            <td>
+                                <span th:if="${book.issued}" class="badge badge-issued">Issued</span>
+                                <span th:unless="${book.issued}" class="badge badge-available">Available</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/books/delete/{id}(id=${book.id})}" class="btn btn-danger btn-delete btn-sm">🗑️</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(books)}">
+                            <td colspan="6" style="text-align: center; padding: 2rem; color: var(--gray);">
+                                📭 No books found
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
